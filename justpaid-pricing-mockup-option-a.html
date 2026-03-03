@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JustPaid Pricing — Option A: Tier-Based</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fafafa; color: #1a1a1a; }
+
+  /* Top banner */
+  .banner { background: #1a1a1a; color: #fff; text-align: center; padding: 10px; font-size: 13px; }
+  .banner span { color: #a78bfa; }
+
+  /* Nav */
+  nav { background: #fff; border-bottom: 1px solid #eee; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .logo-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; display: inline-block; }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; color: #555; }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  .btn-login { padding: 8px 20px; border-radius: 20px; background: #1a1a1a; color: #fff; font-size: 13px; border: none; cursor: pointer; }
+  .btn-demo { padding: 8px 20px; border-radius: 20px; background: #ef4444; color: #fff; font-size: 13px; border: none; cursor: pointer; }
+
+  /* Option label */
+  .option-label { text-align: center; margin-top: 24px; }
+  .option-badge { display: inline-block; background: #6366f1; color: #fff; padding: 6px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 30px 20px 10px; }
+  .hero h1 { font-size: 44px; font-weight: 700; margin-bottom: 12px; }
+  .hero p { color: #666; font-size: 16px; margin-bottom: 24px; }
+
+  /* Toggle */
+  .toggle-wrap { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 36px; }
+  .toggle-btn { padding: 10px 24px; border-radius: 24px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+  .toggle-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .save-badge { background: #22c55e; color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+
+  /* Pricing cards */
+  .pricing-grid { display: flex; justify-content: center; gap: 20px; padding: 0 40px; max-width: 1300px; margin: 0 auto 20px; flex-wrap: wrap; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 32px 24px; width: 235px; text-align: center; position: relative; transition: transform 0.2s; }
+  .card:hover { transform: translateY(-4px); }
+  .card.popular { border: 2px solid #6366f1; }
+  .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #6366f1; color: #fff; padding: 4px 16px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .card h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .card .subtitle { font-size: 12px; color: #666; font-weight: 600; margin-bottom: 16px; }
+  .price { font-size: 40px; font-weight: 800; margin-bottom: 2px; }
+  .price span { font-size: 16px; font-weight: 400; color: #888; }
+  .price-note { font-size: 12px; color: #999; margin-bottom: 16px; }
+  .card .target { font-size: 11px; color: #6366f1; font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-features { text-align: left; margin: 16px 0; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+  .card-features li { font-size: 12.5px; color: #444; margin-bottom: 8px; list-style: none; display: flex; align-items: flex-start; gap: 8px; }
+  .card-features li::before { content: "✓"; color: #22c55e; font-weight: 700; flex-shrink: 0; }
+  .card-features li.extra { display: none; }
+  .card-features.expanded li.extra { display: flex; }
+  .see-more-btn { background: none; border: none; color: #6366f1; font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 0; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .see-more-btn:hover { text-decoration: underline; }
+  .see-more-btn .arrow { display: inline-block; transition: transform 0.2s; font-size: 10px; }
+  .see-more-btn.expanded .arrow { transform: rotate(180deg); }
+  .btn-start { display: block; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 16px; }
+  .btn-start:hover { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .card.popular .btn-start { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .card.popular .btn-start:hover { background: #333; }
+
+  /* Enterprise */
+  .enterprise-bar { max-width: 700px; margin: 0 auto 40px; background: #f5f3ff; border-radius: 16px; padding: 28px 36px; text-align: center; }
+  .enterprise-bar h3 { font-size: 20px; margin-bottom: 4px; }
+  .enterprise-bar .subtitle { color: #666; font-size: 13px; margin-bottom: 8px; }
+  .enterprise-bar .price { font-size: 32px; color: #888; }
+  .btn-sales { display: inline-block; padding: 12px 32px; border-radius: 10px; border: 1px solid #1a1a1a; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+
+  /* Feature comparison */
+  .comparison { max-width: 1200px; margin: 40px auto 60px; padding: 0 40px; }
+  .comparison h2 { text-align: center; font-size: 28px; margin-bottom: 8px; }
+  .comparison .comp-sub { text-align: center; color: #666; font-size: 14px; margin-bottom: 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: #fafafa; padding: 12px 16px; text-align: center; font-weight: 700; border-bottom: 2px solid #e5e5e5; }
+  thead th:first-child { text-align: left; width: 260px; }
+  thead th.pop { color: #6366f1; }
+  tbody td { padding: 10px 16px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+  tbody td:first-child { text-align: left; font-weight: 500; color: #333; }
+  .category-row td { background: #f8f8f8; font-weight: 700; color: #1a1a1a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 16px; }
+  .check { color: #22c55e; font-weight: 700; }
+  .dash { color: #ccc; }
+
+  /* Footer note */
+  .footnote { text-align: center; color: #999; font-size: 12px; font-style: italic; padding: 20px; }
+
+  /* Pricing narrative */
+  .narrative { max-width: 700px; margin: 0 auto 30px; text-align: center; padding: 24px 32px; background: #f5f3ff; border-radius: 16px; }
+  .narrative h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .narrative p { color: #555; font-size: 14px; line-height: 1.6; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="banner">Option A: Tier-Based Pricing Mockup &nbsp;|&nbsp; <span>For presentation purposes only</span></div>
+
+<nav>
+  <div class="logo">JustPaid<span class="logo-dot"></span></div>
+  <div class="nav-links">
+    <span>Features</span>
+    <span>Solutions</span>
+    <span>Partners</span>
+    <span>About</span>
+    <span>Pricing</span>
+    <span>Resources</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn-login">Login</button>
+    <button class="btn-demo">Book a demo</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Pricing Plans</h1>
+  <p>Revenue-based pricing designed for finance teams at every stage.</p>
+</div>
+
+<div class="toggle-wrap">
+  <button class="toggle-btn active" id="btn-monthly" onclick="showMonthly()">Monthly</button>
+  <button class="toggle-btn" id="btn-yearly" onclick="showYearly()">Yearly</button>
+  <span class="save-badge">Save 20%</span>
+</div>
+
+<div class="narrative">
+  <h3>Start free. Scale as you grow. Never overpay.</h3>
+  <p>JustPaid pricing grows with your revenue — so you only pay more when your business is earning more. Every plan includes our full AI engine.</p>
+</div>
+
+<!-- MONTHLY VIEW -->
+<div id="monthly-view">
+  <div class="pricing-grid">
+    <div class="card">
+      <h3>Free</h3>
+      <div class="subtitle">Up to $1M Annual Revenue</div>
+      <div class="price">$0</div>
+      <div class="price-note">Free forever</div>
+      <div class="target">Solo founders, pre-revenue</div>
+      <ul class="card-features">
+        <li>1 entity</li>
+        <li>1 integration included</li>
+        <li>AI Invoice Creation</li>
+        <li class="extra">AI Contract Extraction</li>
+        <li class="extra">Email reminders (3 sequences)</li>
+        <li class="extra">Basic AR dashboard</li>
+        <li class="extra">Community support</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+    <div class="card">
+      <h3>Starter</h3>
+      <div class="subtitle">Up to $3M Annual Revenue</div>
+      <div class="price">$399<span>/mo</span></div>
+      <div class="price-note">$4,788 billed monthly</div>
+      <div class="target">Seed to Series A</div>
+      <ul class="card-features">
+        <li>Unlimited entities</li>
+        <li>Unlimited integrations</li>
+        <li>AI Collections Autopilot (basic)</li>
+        <li class="extra">Email + SMS reminders (unlimited)</li>
+        <li class="extra">Custom branding</li>
+        <li class="extra">Multi-currency</li>
+        <li class="extra">AR aging + reports</li>
+        <li class="extra">Basic API access</li>
+        <li class="extra">Email support (24hr SLA)</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Start 14-Day Trial</button>
+    </div>
+    <div class="card popular">
+      <div class="popular-badge">Recommended</div>
+      <h3>Growth</h3>
+      <div class="subtitle">Up to $10M Annual Revenue</div>
+      <div class="price">$799<span>/mo</span></div>
+      <div class="price-note">$9,588 billed monthly</div>
+      <div class="target">Series A-B, scaling</div>
+      <ul class="card-features">
+        <li>Everything in Starter, plus:</li>
+        <li>Smart escalation workflows</li>
+        <li>AI Cash Forecasting</li>
+        <li class="extra">AI Dispute Detection (basic)</li>
+        <li class="extra">White-label branding</li>
+        <li class="extra">Phone channel reminders</li>
+        <li class="extra">Advanced analytics + benchmarking</li>
+        <li class="extra">Full API access</li>
+        <li class="extra">Priority support (4hr SLA)</li>
+        <li class="extra">Dedicated onboarding session</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+    <div class="card">
+      <h3>Scale</h3>
+      <div class="subtitle">Up to $30M Annual Revenue</div>
+      <div class="price">$1,499<span>/mo</span></div>
+      <div class="price-note">$17,988 billed monthly</div>
+      <div class="target">Mid-market, complex billing</div>
+      <ul class="card-features">
+        <li>Everything in Growth, plus:</li>
+        <li>AI negotiation</li>
+        <li>Multi-scenario cash forecasting</li>
+        <li class="extra">Advanced dispute detection</li>
+        <li class="extra">Fully customizable branding</li>
+        <li class="extra">ASC 606 / IFRS 15 compliance</li>
+        <li class="extra">SSO/SAML</li>
+        <li class="extra">Full analytics + health scoring</li>
+        <li class="extra">Dedicated CSM</li>
+        <li class="extra">White-glove onboarding</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+  </div>
+</div>
+
+<!-- YEARLY VIEW -->
+<div id="yearly-view" class="hidden">
+  <div class="pricing-grid">
+    <div class="card">
+      <h3>Free</h3>
+      <div class="subtitle">Up to $1M Annual Revenue</div>
+      <div class="price">$0</div>
+      <div class="price-note">Free forever</div>
+      <div class="target">Solo founders, pre-revenue</div>
+      <ul class="card-features">
+        <li>1 entity</li>
+        <li>1 integration included</li>
+        <li>AI Invoice Creation</li>
+        <li class="extra">AI Contract Extraction</li>
+        <li class="extra">Email reminders (3 sequences)</li>
+        <li class="extra">Basic AR dashboard</li>
+        <li class="extra">Community support</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+    <div class="card">
+      <h3>Starter</h3>
+      <div class="subtitle">Up to $3M Annual Revenue</div>
+      <div class="price">$319<span>/mo</span></div>
+      <div class="price-note">$3,828 billed annually</div>
+      <div class="target">Seed to Series A</div>
+      <ul class="card-features">
+        <li>Unlimited entities</li>
+        <li>Unlimited integrations</li>
+        <li>AI Collections Autopilot (basic)</li>
+        <li class="extra">Email + SMS reminders (unlimited)</li>
+        <li class="extra">Custom branding</li>
+        <li class="extra">Multi-currency</li>
+        <li class="extra">AR aging + reports</li>
+        <li class="extra">Basic API access</li>
+        <li class="extra">Email support (24hr SLA)</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Start 14-Day Trial</button>
+    </div>
+    <div class="card popular">
+      <div class="popular-badge">Recommended</div>
+      <h3>Growth</h3>
+      <div class="subtitle">Up to $10M Annual Revenue</div>
+      <div class="price">$639<span>/mo</span></div>
+      <div class="price-note">$7,668 billed annually</div>
+      <div class="target">Series A-B, scaling</div>
+      <ul class="card-features">
+        <li>Everything in Starter, plus:</li>
+        <li>Smart escalation workflows</li>
+        <li>AI Cash Forecasting</li>
+        <li class="extra">AI Dispute Detection (basic)</li>
+        <li class="extra">White-label branding</li>
+        <li class="extra">Phone channel reminders</li>
+        <li class="extra">Advanced analytics + benchmarking</li>
+        <li class="extra">Full API access</li>
+        <li class="extra">Priority support (4hr SLA)</li>
+        <li class="extra">Dedicated onboarding session</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+    <div class="card">
+      <h3>Scale</h3>
+      <div class="subtitle">Up to $30M Annual Revenue</div>
+      <div class="price">$1,199<span>/mo</span></div>
+      <div class="price-note">$14,388 billed annually</div>
+      <div class="target">Mid-market, complex billing</div>
+      <ul class="card-features">
+        <li>Everything in Growth, plus:</li>
+        <li>AI negotiation</li>
+        <li>Multi-scenario cash forecasting</li>
+        <li class="extra">Advanced dispute detection</li>
+        <li class="extra">Fully customizable branding</li>
+        <li class="extra">ASC 606 / IFRS 15 compliance</li>
+        <li class="extra">SSO/SAML</li>
+        <li class="extra">Full analytics + health scoring</li>
+        <li class="extra">Dedicated CSM</li>
+        <li class="extra">White-glove onboarding</li>
+      </ul>
+      <button class="see-more-btn" onclick="toggleFeatures(this)">See more <span class="arrow">▼</span></button>
+      <button class="btn-start">Get Started</button>
+    </div>
+  </div>
+</div>
+
+<div class="enterprise-bar">
+  <h3>Enterprise</h3>
+  <div class="subtitle">Over $30M Annual Revenue</div>
+  <div class="price">Custom</div>
+  <br>
+  <button class="btn-sales">Contact Sales</button>
+</div>
+
+<!-- Feature Comparison -->
+<div class="comparison">
+  <h2>Compare All Features</h2>
+  <p class="comp-sub">Every plan includes AI-powered billing. Higher tiers unlock more automation.</p>
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Free</th>
+        <th>Starter</th>
+        <th class="pop">Growth</th>
+        <th>Scale</th>
+        <th>Enterprise</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="category-row"><td colspan="6">Platform</td></tr>
+      <tr><td>Revenue Cap</td><td>Up to $1M</td><td>Up to $3M</td><td>Up to $10M</td><td>Up to $30M</td><td>$30M+</td></tr>
+      <tr><td>Entities</td><td>1</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>Integrations</td><td>1 ($250/add'l)</td><td>Unlimited</td><td>Unlimited + ERP</td><td>Custom + Banking</td><td>Custom</td></tr>
+      <tr><td>Multi-currency</td><td class="dash">—</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td></tr>
+      <tr><td>API Access</td><td class="dash">—</td><td>Basic</td><td>Full</td><td>Full</td><td>Enterprise SLA</td></tr>
+      <tr><td>SSO / SAML</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="check">&#10003;</td><td class="check">&#10003;</td></tr>
+
+      <tr class="category-row"><td colspan="6">AI Features</td></tr>
+      <tr><td>AI Invoice Creation</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td></tr>
+      <tr><td>AI Contract Extraction</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td><td class="check">&#10003;</td></tr>
+      <tr><td>AI Payment Reminders</td><td>Email (3 seq.)</td><td>Email + SMS</td><td>Email + SMS + Phone</td><td>All + AI Negotiation</td><td>All + Custom</td></tr>
+      <tr><td>AI Collections Autopilot</td><td class="dash">—</td><td>Basic escalation</td><td>Smart workflows</td><td>Advanced + AI nego.</td><td>Custom</td></tr>
+      <tr><td>AI Cash Forecasting</td><td class="dash">—</td><td class="dash">—</td><td>Standard</td><td>Multi-scenario</td><td>Multi + Custom</td></tr>
+      <tr><td>AI Dispute Detection</td><td class="dash">—</td><td class="dash">—</td><td>Basic</td><td>Advanced</td><td>Advanced + Custom</td></tr>
+
+      <tr class="category-row"><td colspan="6">Analytics & Compliance</td></tr>
+      <tr><td>Analytics</td><td>Basic AR dashboard</td><td>AR aging + reports</td><td>Advanced + benchmarks</td><td>Full suite + scoring</td><td>Custom dashboards</td></tr>
+      <tr><td>Revenue Compliance</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td>ASC 606 / IFRS 15</td><td>Full suite</td></tr>
+
+      <tr class="category-row"><td colspan="6">Branding & Support</td></tr>
+      <tr><td>Branding</td><td>JustPaid-branded</td><td>Custom-branded</td><td>White-labeled</td><td>Fully customizable</td><td>Fully customizable</td></tr>
+      <tr><td>"Powered by JustPaid"</td><td class="check">Yes</td><td>Removed</td><td>Removed</td><td>Removed</td><td>Removed</td></tr>
+      <tr><td>Support</td><td>Community + docs</td><td>Email (24hr SLA)</td><td>Priority (4hr SLA)</td><td>Dedicated CSM</td><td>CSM + SLA</td></tr>
+      <tr><td>Onboarding</td><td>Self-serve</td><td>Self-serve + guides</td><td>Dedicated session</td><td>White-glove</td><td>White-glove + custom</td></tr>
+      <tr><td>Managed Service</td><td class="dash">—</td><td>Available</td><td>Available</td><td>Available</td><td>Available</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footnote">
+  * Plans adjust based on annual revenue. Upgrade notifications at 70%, 90%, and 100% of revenue cap with 30-day grace period. No surprise billing.
+</div>
+
+<script>
+function showMonthly() {
+  document.getElementById('monthly-view').classList.remove('hidden');
+  document.getElementById('yearly-view').classList.add('hidden');
+  document.getElementById('btn-monthly').classList.add('active');
+  document.getElementById('btn-yearly').classList.remove('active');
+}
+function showYearly() {
+  document.getElementById('yearly-view').classList.remove('hidden');
+  document.getElementById('monthly-view').classList.add('hidden');
+  document.getElementById('btn-yearly').classList.add('active');
+  document.getElementById('btn-monthly').classList.remove('active');
+}
+function toggleFeatures(btn) {
+  const featureList = btn.previousElementSibling;
+  const isExpanded = featureList.classList.toggle('expanded');
+  btn.classList.toggle('expanded', isExpanded);
+  btn.innerHTML = isExpanded
+    ? 'See less <span class="arrow">▼</span>'
+    : 'See more <span class="arrow">▼</span>';
+}
+</script>
+
+</body>
+</html>
